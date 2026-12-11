@@ -19,9 +19,14 @@
          user-select:none; cursor:pointer; transition:background .08s, color .08s, transform .08s; }
   .key.wide { min-width:80px; } .key.space { min-width:280px; }
   .key.active { background:var(--active); border-color:var(--active); color:#fff; transform:scale(.94); }
+  :root[data-theme="dark"] { --bg:#15161a; --fg:#eee; --key:#24262d; --border:#3a3d47; --active:#3b82f6; }
+  :root[data-theme="dark"] #last { color:#aaa; }
+  #theme { position:fixed; top:16px; right:16px; padding:8px 14px; border:1px solid var(--border);
+           border-radius:8px; background:var(--key); color:var(--fg); font:inherit; cursor:pointer; }
 </style>
 </head>
 <body>
+  <button id="theme" type="button">🌙 다크모드</button>
   <h1>키보드 입력 테스트</h1>
   <div id="last">아무 키나 눌러보세요</div>
   <div class="keyboard" id="kb"></div>
@@ -52,6 +57,16 @@
     (els[e.code] || []).forEach(k => k.classList.add("active"));
     last.textContent = `눌린 키: ${e.key} (${e.code})`;
   });
+  const themeBtn = document.getElementById("theme");
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    themeBtn.textContent = t === "dark" ? "☀️ 라이트모드" : "🌙 다크모드";
+    try { localStorage.setItem("theme", t); } catch (e) {}
+  }
+  let saved = "light"; try { saved = localStorage.getItem("theme") || "light"; } catch (e) {}
+  applyTheme(saved);
+  themeBtn.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  themeBtn.addEventListener("keydown", e => e.stopPropagation());
   window.addEventListener("keyup", e => (els[e.code] || []).forEach(k => k.classList.remove("active")));
 </script>
 </body>
